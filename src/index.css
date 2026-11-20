@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --wallet-bg-primary: #160B2B;
+    --wallet-bg-secondary: #301044;
+    --wallet-gold: #D9AD50;
+    --wallet-gold-soft: #E5C478;
+    --wallet-text-secondary: #CFC9DC;
+  }
+
+  html {
+    font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+    background-color: #160B2B;
+    color: #ffffff;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background:
+      radial-gradient(85% 45% at 50% 0%, rgba(48, 16, 68, 0.92) 0%, rgba(22, 11, 43, 0) 70%),
+      radial-gradient(60% 40% at 85% 18%, rgba(217, 173, 80, 0.08) 0%, rgba(22, 11, 43, 0) 65%),
+      linear-gradient(180deg, #160B2B 0%, #1C0D36 45%, #0E061D 100%);
+  }
+}
+
+.font-numeric {
+  font-family: 'Plus Jakarta Sans', 'IBM Plex Mono', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-card-digits {
+  font-family: 'IBM Plex Mono', 'Plus Jakarta Sans', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes walletFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-wallet-enter {
+  animation: walletFadeUp 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-wallet-enter-delay-1 {
+  animation: walletFadeUp 460ms cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+}
+
+.animate-wallet-enter-delay-2 {
+  animation: walletFadeUp 460ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+@keyframes spatialSceneFloat {
+  0%, 100% {
+    transform: rotateX(1.6deg) rotateY(-2.4deg) translate3d(0, 0px, 0);
+  }
+  25% {
+    transform: rotateX(2.1deg) rotateY(1.8deg) translate3d(0, -3px, 4px);
+  }
+  50% {
+    transform: rotateX(-1.5deg) rotateY(2.6deg) translate3d(0, -5px, 8px);
+  }
+  75% {
+    transform: rotateX(-2deg) rotateY(-1.7deg) translate3d(0, -2px, 4px);
+  }
+}
+
+@keyframes spatialSheenDrift {
+  0%, 100% {
+    opacity: 0.22;
+    transform: translate3d(-12%, -6%, 0) scale(1.06);
+  }
+  50% {
+    opacity: 0.42;
+    transform: translate3d(12%, 6%, 0) scale(1.06);
+  }
+}
+
+.spatial-scene-stage {
+  perspective: 1150px;
+  transform-style: preserve-3d;
+}
+
+.spatial-card-float {
+  transform-style: preserve-3d;
+  animation: spatialSceneFloat 8.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.spatial-sheen-drift {
+  animation: spatialSheenDrift 8.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.spatial-card-sheen-mask {
+  -webkit-mask-image: url('/assets/aistudio/5F7B74B6-7366-4585-A786-9CB5549C9726_b9426f08.png');
+  mask-image: url('/assets/aistudio/5F7B74B6-7366-4585-A786-9CB5549C9726_b9426f08.png');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
