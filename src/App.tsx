@@ -9,10 +9,7 @@ import { AdminPanel } from './components/AdminPanel';
 import { IntroVideoSplash } from './components/IntroVideoSplash';
 import { PasswordGate } from './components/PasswordGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import {
-  ALINMA_GOLD_HEADER_LOGO_SRC,
-  VIRTUAL_CARD_IMAGE_SRC,
-} from './data/virtualCard';
+import { VIRTUAL_CARD_IMAGE_SRC } from './data/virtualCard';
 import {
   auth,
   testFirestoreConnection,
@@ -81,7 +78,7 @@ export default function App() {
   useEffect(() => {
     void testFirestoreConnection();
 
-    const sources = [VIRTUAL_CARD_IMAGE_SRC, ALINMA_GOLD_HEADER_LOGO_SRC];
+    const sources = [VIRTUAL_CARD_IMAGE_SRC];
     const preloadedImages = sources.map((src) => {
       const img = new Image();
       img.decoding = 'sync';
