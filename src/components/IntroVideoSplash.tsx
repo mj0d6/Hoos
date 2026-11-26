@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { INTRO_VIDEO_SRC } from '../data/virtualCard';
+import {
+  advanceIntroPlayback,
+  INTRO_REPEAT_COUNT,
+} from '../utils/introPlayback';
 
 interface IntroVideoSplashProps {
   onStart: () => void;
@@ -7,13 +11,18 @@ interface IntroVideoSplashProps {
 
 export function IntroVideoSplash({ onStart }: IntroVideoSplashProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isVideoEnded, setIsVideoEnded] = useState(false);
+  const completedPlaysRef = useRef(0);
+  const [completedPlays, setCompletedPlays] = useState(0);
+  const [hasFallbackReveal, setHasFallbackReveal] = useState(false);
+
+  const isStartButtonVisible =
+    hasFallbackReveal || completedPlays >= INTRO_REPEAT_COUNT;
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    // Enforce silent muted state for guaranteed zero audio & autoplay compliance
+    completedPlaysRef.current = 0;
     video.defaultMuted = true;
     video.muted = true;
     video.volume = 0;
@@ -25,7 +34,7 @@ export function IntroVideoSplash({ onStart }: IntroVideoSplashProps) {
           error instanceof DOMException &&
           error.name === 'NotAllowedError'
         ) {
-          setIsVideoEnded(true);
+          setHasFallbackReveal(true);
         }
       });
     }
@@ -40,9 +49,32 @@ export function IntroVideoSplash({ onStart }: IntroVideoSplashProps) {
     }
   }
 
+  function handleVideoEnded() {
+    const transition = advanceIntroPlayback(
+      completedPlaysRef.current,
+      INTRO_REPEAT_COUNT
+    );
+    completedPlaysRef.current = transition.nextCompletedPlays;
+    setCompletedPlays(transition.nextCompletedPlays);
+
+    if (transition.shouldReplay) {
+      const video = videoRef.current;
+      if (!video) return;
+
+      video.currentTime = 0;
+      const replayPromise = video.play();
+      if (replayPromise && typeof replayPromise.catch === 'function') {
+        replayPromise.catch(() => {
+          setHasFallbackReveal(true);
+        });
+      }
+    }
+  }
+
   return (
     <section
       aria-label="مقدمة ترحيبية"
+      data-completed-plays={completedPlays}
       className="fixed inset-0 z-30 w-screen h-dvh bg-[#1E0020] overflow-hidden flex items-center justify-center"
     >
       {/* Subtle plum silk ambient glow for wide desktop viewports */}
@@ -51,7 +83,7 @@ export function IntroVideoSplash({ onStart }: IntroVideoSplashProps) {
         className="pointer-events-none hidden sm:block fixed inset-0 bg-[radial-gradient(ellipse_65%_75%_at_50%_45%,rgba(88,6,98,0.34)_0%,rgba(30,0,32,0.96)_72%,#1E0020_100%)]"
       />
 
-      {/* Single crisp 1080p HD video: full-bleed across mobile viewport, smoothly feathered on wide viewports */}
+      {/* Single crisp ultra-high-clarity video: immediate silent autoplay, repeats 3x before showing start button */}
       <video
         ref={videoRef}
         src={INTRO_VIDEO_SRC}
@@ -62,13 +94,13 @@ export function IntroVideoSplash({ onStart }: IntroVideoSplashProps) {
         disablePictureInPicture
         controlsList="nodownload nofullscreen noremoteplayback"
         aria-label="فيديو ترحيبي"
-        onEnded={() => setIsVideoEnded(true)}
-        onError={() => setIsVideoEnded(true)}
+        onEnded={handleVideoEnded}
+        onError={() => setHasFallbackReveal(true)}
         onVolumeChange={enforceMutedAudio}
         className="relative z-10 w-full h-full object-cover sm:w-auto sm:max-w-full sm:object-contain intro-video-wide-fade pointer-events-none select-none"
       />
 
-      {isVideoEnded && (
+      {isStartButtonVisible && (
         <div className="fixed inset-x-0 bottom-7 sm:bottom-9 z-40 flex justify-center px-4 pb-[env(safe-area-inset-bottom)]">
           <button
             type="button"

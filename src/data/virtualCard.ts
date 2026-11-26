@@ -19,7 +19,7 @@ export const VIRTUAL_CARD_DEMO_NOTICE = 'مصرفية الإنماء الذهب�
 
 export const ALINMA_GOLD_HEADER_LOGO_SRC = '/assets/aistudio/header-logo.webp';
 
-export const INTRO_VIDEO_SRC = '/assets/aistudio/intro-hd.mp4';
+export const INTRO_VIDEO_SRC = '/assets/aistudio/intro-v2-hd.mp4';
 
 export const VIRTUAL_CARD_FIELDS: readonly CardDetailField[] = [
   {
