@@ -1,0 +1,150 @@
+{
+  "entities": {
+    "CardConfig": {
+      "title": "CardConfig",
+      "description": "Configuration for the virtual card bottom section mode, demo initial balance, and five purchase limit tiers.",
+      "type": "object",
+      "properties": {
+        "displayMode": {
+          "type": "string",
+          "description": "Controls which bottom section is exclusively shown to users.",
+          "enum": ["apple_pay_add", "apple_pay_status"],
+          "maxLength": 32
+        },
+        "initialBalance": {
+          "type": "number",
+          "description": "Starting demo balance in SAR before applying manual transactions."
+        },
+        "purchaseLimits": {
+          "type": "array",
+          "description": "Five configurable purchase limit tiers."
+        },
+        "activeLimitId": {
+          "type": "string",
+          "description": "ID of the single currently active allowed daily purchase limit.",
+          "enum": ["limit_1", "limit_2", "limit_3", "limit_4", "limit_5"],
+          "maxLength": 16
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last admin update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin who last updated the configuration.",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "displayMode",
+        "initialBalance",
+        "purchaseLimits",
+        "activeLimitId",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "DemoTransaction": {
+      "title": "DemoTransaction",
+      "description": "Manually entered simulated card transaction for demo ledger calculation.",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "description": "Transaction amount in SAR."
+        },
+        "merchant": {
+          "type": "string",
+          "description": "Store, website, or deposit source name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "date": {
+          "type": "string",
+          "description": "Transaction date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "time": {
+          "type": "string",
+          "description": "Transaction time in HH:MM 24-hour format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "type": {
+          "type": "string",
+          "description": "Transaction direction: purchase (deduct) or deposit (add).",
+          "enum": ["purchase", "deposit"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest modification."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "Immutable UID of the admin who created the transaction.",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "amount",
+        "merchant",
+        "date",
+        "time",
+        "type",
+        "createdAt",
+        "updatedAt",
+        "createdBy"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified administrator email address.",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "description": "Assigned privilege role.",
+          "enum": ["admin"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/CardConfig" },
+      "description": "Publicly readable non-PII demo card display settings; writes strictly restricted to verified admins."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/DemoTransaction" },
+      "description": "Publicly readable non-PII manual demo transactions; writes strictly restricted to verified admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Private admin membership documents readable only by the matching user."
+    }
+  }
+}

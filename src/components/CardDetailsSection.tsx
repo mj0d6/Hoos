@@ -85,7 +85,7 @@ export function CardDetailsSection() {
       {copyError && (
         <div
           role="alert"
-          className="mb-2.5 rounded-xl bg-[#301044]/75 border border-[#D9AD50]/40 px-3.5 py-2.5 flex items-start gap-2 text-xs leading-relaxed text-[#F5EFE0]"
+          className="mb-2.5 rounded-xl bg-[#1E0020]/90 border border-[#D9AD50]/40 px-3.5 py-2.5 flex items-start gap-2 text-xs leading-relaxed text-[#F5EFE0]"
         >
           <AlertCircle
             className="w-4 h-4 text-[#D9AD50] shrink-0 mt-0.5"
@@ -108,9 +108,9 @@ export function CardDetailsSection() {
             <div
               key={field.id}
               data-testid={`card-field-${field.id}`}
-              className={`${spanClass} rounded-xl bg-[#301044]/45 backdrop-blur-md border transition-colors duration-150 px-3 py-2 flex items-center justify-between gap-2 ${
+              className={`${spanClass} rounded-xl bg-[#1E0020]/85 bg-gradient-to-b from-white/[0.045] to-white/[0.015] backdrop-blur-md border transition-colors duration-150 px-3 py-2 flex items-center justify-between gap-2 ${
                 isCopied
-                  ? 'border-[#D9AD50]/60 bg-[#301044]/65'
+                  ? 'border-[#D9AD50]/60 from-white/[0.07] to-white/[0.025]'
                   : 'border-white/10 hover:border-[#D9AD50]/30'
               }`}
             >
@@ -131,7 +131,7 @@ export function CardDetailsSection() {
                 onClick={() => handleCopyField(field)}
                 aria-label={field.copyButtonAriaLabel}
                 data-copied={isCopied ? 'true' : 'false'}
-                className={`h-9 w-9 shrink-0 rounded-lg flex items-center justify-center border transition-all duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9AD50] focus-visible:ring-offset-2 focus-visible:ring-offset-[#160B2B] cursor-pointer ${
+                className={`h-9 w-9 shrink-0 rounded-lg flex items-center justify-center border transition-all duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9AD50] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E0020] cursor-pointer ${
                   isCopied
                     ? 'bg-[#D9AD50]/20 border-[#D9AD50]/65 text-[#E5C478]'
                     : 'bg-white/[0.04] border-white/10 hover:bg-[#D9AD50]/15 hover:border-[#D9AD50]/45 text-[#D9AD50]'

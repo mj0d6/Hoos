@@ -10,23 +10,23 @@ export interface CardDetailField {
   isFullWidth?: boolean;
 }
 
-export const VIRTUAL_CARD_IMAGE_SRC =
-  '/assets/aistudio/5F7B74B6-7366-4585-A786-9CB5549C9726_b9426f08.png';
+export const VIRTUAL_CARD_IMAGE_SRC = '/assets/aistudio/card-bassam.webp';
 
 export const VIRTUAL_CARD_IMAGE_ALT =
   'بطاقة مدى الإنماء الذهبية الافتراضية من مصرف الإنماء';
 
 export const VIRTUAL_CARD_DEMO_NOTICE = 'مصرفية الإنماء الذهبية لعملاء التميز';
 
-export const ALINMA_GOLD_HEADER_LOGO_SRC =
-  '/assets/aistudio/_________________d7068b64.png';
+export const ALINMA_GOLD_HEADER_LOGO_SRC = '/assets/aistudio/header-logo.webp';
+
+export const INTRO_VIDEO_SRC = '/assets/aistudio/intro-hd.mp4';
 
 export const VIRTUAL_CARD_FIELDS: readonly CardDetailField[] = [
   {
     id: 'holderName',
     label: 'اسم حامل البطاقة',
-    displayValue: 'HOOS',
-    copyValue: 'HOOS',
+    displayValue: 'Bassam',
+    copyValue: 'Bassam',
     copyButtonAriaLabel: 'نسخ اسم حامل البطاقة',
     isMonospace: false,
     isFullWidth: true,
@@ -34,8 +34,8 @@ export const VIRTUAL_CARD_FIELDS: readonly CardDetailField[] = [
   {
     id: 'cardNumber',
     label: 'رقم البطاقة',
-    displayValue: '4286 7120 1217 5201',
-    copyValue: '4286712012175201',
+    displayValue: '4286 7120 2708 1246',
+    copyValue: '4286712027081246',
     copyButtonAriaLabel: 'نسخ رقم البطاقة',
     isMonospace: true,
     isFullWidth: true,
@@ -43,8 +43,8 @@ export const VIRTUAL_CARD_FIELDS: readonly CardDetailField[] = [
   {
     id: 'expiryDate',
     label: 'تاريخ الانتهاء',
-    displayValue: '12/30',
-    copyValue: '12/30',
+    displayValue: '10/32',
+    copyValue: '10/32',
     copyButtonAriaLabel: 'نسخ تاريخ الانتهاء',
     isMonospace: true,
     isFullWidth: false,
@@ -52,21 +52,25 @@ export const VIRTUAL_CARD_FIELDS: readonly CardDetailField[] = [
   {
     id: 'cvv',
     label: 'رمز التحقق CVV',
-    displayValue: '377',
-    copyValue: '377',
+    displayValue: '466',
+    copyValue: '466',
     copyButtonAriaLabel: 'نسخ رمز التحقق CVV',
     isMonospace: true,
     isFullWidth: false,
   },
 ] as const;
 
-export const APPLE_PAY_BADGE_SRC =
-  '/assets/aistudio/422F56CC-A20C-485D-B85B-6AC22FF1704D_7fd6552e.png';
-
-export const APPLE_PAY_BADGE_ALT = 'Add to Apple Wallet';
-
-export const APPLE_PAY_COPY = {
-  title: 'إضافة البطاقة إلى محفظة Apple Pay',
-  description:
-    'لإضافة البطاقة إلى محفظة Apple Pay، يُرجى نسخ بيانات البطاقة الموضحة أعلاه وإدخالها في الحقول المخصصة داخل تطبيق Apple Wallet، ثم اتباع التعليمات لإتمام عملية الإضافة، وفقاً لمتطلبات التحقق والاعتماد من البنك المُصدر للبطاقة.',
+export const APPLE_WALLET_SECTION_COPY = {
+  buttonText: 'Add to Apple Wallet',
+  buttonAriaLabel: 'إضافة البطاقة إلى محفظة Apple Wallet',
+  heading: 'إضافة البطاقة إلى محفظة Apple Pay',
+  descriptionPrefix: 'لإضافة البطاقة إلى محفظة ',
+  applePayName: 'Apple Pay',
+  descriptionMiddle:
+    '، يُرجى نسخ بيانات البطاقة الموضحة أعلاه وإدخالها في الحقول المخصصة داخل تطبيق ',
+  appleWalletName: 'Apple Wallet',
+  descriptionSuffix:
+    '، ثم اتباع التعليمات لإتمام عملية الإضافة، وفقاً لمتطلبات التحقق والاعتماد من البنك المُصدر للبطاقة.',
+  clickedHint:
+    'استخدم أزرار النسخ أعلاه لنسخ رقم البطاقة وتاريخ الانتهاء ورمز التحقق وإدخالها في تطبيق Apple Wallet.',
 } as const;

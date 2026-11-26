@@ -2,8 +2,8 @@
 
 @layer base {
   :root {
-    --wallet-bg-primary: #160B2B;
-    --wallet-bg-secondary: #301044;
+    --wallet-bg-primary: #1E0020;
+    --wallet-bg-secondary: #1E0020;
     --wallet-gold: #D9AD50;
     --wallet-gold-soft: #E5C478;
     --wallet-text-secondary: #CFC9DC;
@@ -11,7 +11,7 @@
 
   html {
     font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
-    background-color: #160B2B;
+    background-color: #1E0020;
     color: #ffffff;
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
@@ -20,10 +20,10 @@
   body {
     min-height: 100dvh;
     overflow-x: hidden;
+    background-color: #1E0020;
     background:
-      radial-gradient(85% 45% at 50% 0%, rgba(48, 16, 68, 0.92) 0%, rgba(22, 11, 43, 0) 70%),
-      radial-gradient(60% 40% at 85% 18%, rgba(217, 173, 80, 0.08) 0%, rgba(22, 11, 43, 0) 65%),
-      linear-gradient(180deg, #160B2B 0%, #1C0D36 45%, #0E061D 100%);
+      radial-gradient(60% 40% at 85% 18%, rgba(217, 173, 80, 0.05) 0%, rgba(30, 0, 32, 0) 65%),
+      #1E0020;
   }
 }
 
@@ -103,12 +103,51 @@
 }
 
 .spatial-card-sheen-mask {
-  -webkit-mask-image: url('/assets/aistudio/5F7B74B6-7366-4585-A786-9CB5549C9726_b9426f08.png');
-  mask-image: url('/assets/aistudio/5F7B74B6-7366-4585-A786-9CB5549C9726_b9426f08.png');
+  -webkit-mask-image: url('/assets/aistudio/card-bassam.webp');
+  mask-image: url('/assets/aistudio/card-bassam.webp');
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
+}
+
+@keyframes detailsSoftGlimmer {
+  0%, 100% {
+    opacity: 0.72;
+    filter: drop-shadow(0 0 0px rgba(217, 173, 80, 0));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(229, 196, 120, 0.55));
+  }
+}
+
+.animate-details-glimmer {
+  animation: detailsSoftGlimmer 2.4s ease-in-out infinite;
+  will-change: opacity, filter;
+}
+
+@media (min-width: 640px) {
+  .intro-video-wide-fade {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.92) 12%,
+      #000 22%,
+      #000 78%,
+      rgba(0, 0, 0, 0.92) 88%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.92) 12%,
+      #000 22%,
+      #000 78%,
+      rgba(0, 0, 0, 0.92) 88%,
+      transparent 100%
+    );
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

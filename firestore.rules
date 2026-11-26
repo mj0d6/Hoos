@@ -1,0 +1,176 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'mjooode99999@gmail.com'
+      );
+    }
+
+    function isValidLimitItem(item, expectedId) {
+      return item is map
+        && item.keys().hasAll(['id', 'label', 'amount', 'isAllowed'])
+        && item.keys().hasOnly(['id', 'label', 'amount', 'isAllowed'])
+        && item.id == expectedId
+        && item.label is string && item.label.size() >= 1 && item.label.size() <= 40
+        && item.amount is number && item.amount >= 0 && item.amount <= 1000000
+        && item.isAllowed is bool;
+    }
+
+    function isActiveLimitAllowed(data) {
+      return (data.activeLimitId == 'limit_1' && data.purchaseLimits[0].isAllowed == true)
+        || (data.activeLimitId == 'limit_2' && data.purchaseLimits[1].isAllowed == true)
+        || (data.activeLimitId == 'limit_3' && data.purchaseLimits[2].isAllowed == true)
+        || (data.activeLimitId == 'limit_4' && data.purchaseLimits[3].isAllowed == true)
+        || (data.activeLimitId == 'limit_5' && data.purchaseLimits[4].isAllowed == true);
+    }
+
+    function isValidCardConfig(data) {
+      return data.keys().hasAll([
+          'displayMode',
+          'initialBalance',
+          'purchaseLimits',
+          'activeLimitId',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'displayMode',
+          'initialBalance',
+          'purchaseLimits',
+          'activeLimitId',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.displayMode in ['apple_pay_add', 'apple_pay_status']
+        && data.initialBalance is number && data.initialBalance >= 0 && data.initialBalance <= 1000000000
+        && data.purchaseLimits is list && data.purchaseLimits.size() == 5
+        && isValidLimitItem(data.purchaseLimits[0], 'limit_1')
+        && isValidLimitItem(data.purchaseLimits[1], 'limit_2')
+        && isValidLimitItem(data.purchaseLimits[2], 'limit_3')
+        && isValidLimitItem(data.purchaseLimits[3], 'limit_4')
+        && isValidLimitItem(data.purchaseLimits[4], 'limit_5')
+        && data.activeLimitId in ['limit_1', 'limit_2', 'limit_3', 'limit_4', 'limit_5']
+        && isActiveLimitAllowed(data)
+        && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll([
+          'amount',
+          'merchant',
+          'date',
+          'time',
+          'type',
+          'createdAt',
+          'updatedAt',
+          'createdBy'
+        ])
+        && data.keys().hasOnly([
+          'amount',
+          'merchant',
+          'date',
+          'time',
+          'type',
+          'createdAt',
+          'updatedAt',
+          'createdBy'
+        ])
+        && data.amount is number && data.amount > 0 && data.amount <= 100000000
+        && data.merchant is string && data.merchant.size() >= 1 && data.merchant.size() <= 120
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.time is string && data.time.size() == 5 && data.time.matches('^\\d{2}:\\d{2}$')
+        && data.type in ['purchase', 'deposit']
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    // Connection test document for startup connectivity verification
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // Admin registry (no client writes or listing)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerifiedUser() && request.auth.uid == adminId;
+      allow list, write: if false;
+    }
+
+    // Public non-PII display state; strictly admin-only mutations
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'cardState';
+      allow list: if false;
+      allow create: if isValidId(configId)
+        && configId == 'cardState'
+        && isAdmin()
+        && isValidCardConfig(incoming());
+      allow update: if isValidId(configId)
+        && configId == 'cardState'
+        && isAdmin()
+        && isValidCardConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayMode',
+          'initialBalance',
+          'purchaseLimits',
+          'activeLimitId',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // Public non-PII demo transactions; strictly admin-only mutations
+    match /transactions/{transactionId} {
+      allow get: if isValidId(transactionId);
+      allow list: if true;
+      allow create: if isValidId(transactionId)
+        && isAdmin()
+        && isValidTransaction(incoming())
+        && incoming().createdAt == request.time
+        && incoming().createdBy == request.auth.uid;
+      allow update: if isValidId(transactionId)
+        && isAdmin()
+        && isValidTransaction(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdBy == existing().createdBy
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'amount',
+          'merchant',
+          'date',
+          'time',
+          'type',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(transactionId) && isAdmin();
+    }
+  }
+}

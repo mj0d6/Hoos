@@ -12,20 +12,20 @@ test('virtual card static fields match exact required values', () => {
     VIRTUAL_CARD_FIELDS.map((field) => [field.id, field])
   );
 
-  assert.equal(byId.holderName.displayValue, 'HOOS');
-  assert.equal(byId.cardNumber.displayValue, '4286 7120 1217 5201');
-  assert.equal(byId.expiryDate.displayValue, '12/30');
-  assert.equal(byId.cvv.displayValue, '377');
+  assert.equal(byId.holderName.displayValue, 'Bassam');
+  assert.equal(byId.cardNumber.displayValue, '4286 7120 2708 1246');
+  assert.equal(byId.expiryDate.displayValue, '10/32');
+  assert.equal(byId.cvv.displayValue, '466');
 });
 
 test('getCopyValueById returns clean copyable values for each field', () => {
-  assert.equal(getCopyValueById(VIRTUAL_CARD_FIELDS, 'holderName'), 'HOOS');
+  assert.equal(getCopyValueById(VIRTUAL_CARD_FIELDS, 'holderName'), 'Bassam');
   assert.equal(
     getCopyValueById(VIRTUAL_CARD_FIELDS, 'cardNumber'),
-    '4286712012175201'
+    '4286712027081246'
   );
-  assert.equal(getCopyValueById(VIRTUAL_CARD_FIELDS, 'expiryDate'), '12/30');
-  assert.equal(getCopyValueById(VIRTUAL_CARD_FIELDS, 'cvv'), '377');
+  assert.equal(getCopyValueById(VIRTUAL_CARD_FIELDS, 'expiryDate'), '10/32');
+  assert.equal(getCopyValueById(VIRTUAL_CARD_FIELDS, 'cvv'), '466');
 });
 
 test('formatCopiedBannerText includes Arabic confirmation phrase', () => {

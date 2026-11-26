@@ -88,18 +88,21 @@ export function CardShowcase() {
   return (
     <section
       aria-label="البطاقة الافتراضية"
-      className="w-full flex flex-col items-center animate-wallet-enter"
+      className="w-full flex flex-col items-center"
     >
       <div className="w-full flex items-center justify-between gap-3 mb-4 px-1">
         {!logoFailed ? (
           <img
             src={ALINMA_GOLD_HEADER_LOGO_SRC}
             alt={VIRTUAL_CARD_DEMO_NOTICE}
+            width={1200}
+            height={400}
             referrerPolicy="no-referrer"
             loading="eager"
-            decoding="async"
+            decoding="sync"
+            fetchPriority="high"
             onError={() => setLogoFailed(true)}
-            className="w-[260px] sm:w-[310px] max-w-[82%] h-auto object-contain shrink-0 select-none brightness-[1.22] drop-shadow-[0_4px_12px_rgba(6,2,14,0.6)]"
+            className="w-[260px] sm:w-[310px] max-w-[82%] h-auto object-contain shrink-0 select-none brightness-[1.22] drop-shadow-[0_4px_12px_rgba(14,0,16,0.6)]"
           />
         ) : (
           <span className="text-xs font-medium text-[#CFC9DC] tracking-wide shrink-0">
@@ -143,11 +146,14 @@ export function CardShowcase() {
               <img
                 src={VIRTUAL_CARD_IMAGE_SRC}
                 alt={VIRTUAL_CARD_IMAGE_ALT}
+                width={1204}
+                height={729}
                 referrerPolicy="no-referrer"
                 loading="eager"
-                decoding="async"
+                decoding="sync"
+                fetchPriority="high"
                 onError={() => setImageFailed(true)}
-                className="block w-full h-auto object-contain select-none drop-shadow-[0_24px_38px_rgba(6,2,14,0.88)]"
+                className="block w-full h-auto object-contain select-none drop-shadow-[0_24px_38px_rgba(14,0,16,0.88)]"
               />
 
               {!prefersReducedMotion && (
@@ -164,7 +170,7 @@ export function CardShowcase() {
           <div
             role="img"
             aria-label={VIRTUAL_CARD_IMAGE_ALT}
-            className="w-full aspect-[1.586/1] rounded-2xl bg-gradient-to-br from-[#301044] via-[#160B2B] to-[#0E061D] ring-1 ring-[#D9AD50]/35 p-6 flex flex-col justify-between shadow-[0_24px_56px_-14px_rgba(6,2,14,0.9)]"
+            className="w-full aspect-[1.586/1] rounded-2xl bg-gradient-to-br from-[#2B042E] via-[#1E0020] to-[#140016] ring-1 ring-[#D9AD50]/35 p-6 flex flex-col justify-between shadow-[0_24px_56px_-14px_rgba(14,0,16,0.9)]"
           >
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-[#D9AD50]">
