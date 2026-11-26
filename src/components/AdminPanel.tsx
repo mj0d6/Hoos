@@ -3,6 +3,9 @@ import {
   ArrowRight,
   CheckCircle2,
   Edit3,
+  Eye,
+  EyeOff,
+  Lock,
   LogIn,
   LogOut,
   Plus,
@@ -10,9 +13,11 @@ import {
   ShieldAlert,
   ShieldCheck,
   Trash2,
+  User as UserIcon,
 } from 'lucide-react';
 import { signInWithPopup, signOut, type User } from 'firebase/auth';
 import { auth, googleProvider, PRIMARY_ADMIN_EMAIL } from '../lib/firebase';
+import { verifyAdminGateCredentials } from '../utils/adminCredentials';
 import {
   createTransactionInFirestore,
   deleteTransactionInFirestore,
@@ -106,6 +111,14 @@ export function AdminPanel({
   const [isSavingTx, setIsSavingTx] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  // Admin username/password gate state (held strictly in React memory)
+  const [isCredentialsUnlocked, setIsCredentialsUnlocked] = useState(false);
+  const [adminUsername, setAdminUsername] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [showAdminPassword, setShowAdminPassword] = useState(false);
+  const [credentialError, setCredentialError] = useState<string | null>(null);
+  const [isCheckingCredentials, setIsCheckingCredentials] = useState(false);
+
   function notifySuccess(message: string) {
     setErrorMessage(null);
     setStatusMessage(message);
@@ -114,6 +127,33 @@ export function AdminPanel({
   function notifyError(message: string) {
     setStatusMessage(null);
     setErrorMessage(message);
+  }
+
+  async function handleCredentialsSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCredentialError(null);
+
+    if (!adminUsername.trim() || !adminPassword.trim()) {
+      setCredentialError('يرجى إدخال اسم المستخدم وكلمة المرور.');
+      return;
+    }
+
+    setIsCheckingCredentials(true);
+    try {
+      const isValid = await verifyAdminGateCredentials(
+        adminUsername,
+        adminPassword
+      );
+      if (!isValid) {
+        setCredentialError('اسم المستخدم أو كلمة المرور غير صحيحة.');
+        return;
+      }
+      setIsCredentialsUnlocked(true);
+      setAdminPassword('');
+      setCredentialError(null);
+    } finally {
+      setIsCheckingCredentials(false);
+    }
   }
 
   async function handleGoogleSignIn() {
@@ -129,7 +169,12 @@ export function AdminPanel({
 
   async function handleSignOut() {
     setAuthError(null);
-    await signOut(auth);
+    setIsCredentialsUnlocked(false);
+    setAdminUsername('');
+    setAdminPassword('');
+    if (user) {
+      await signOut(auth);
+    }
   }
 
   async function persistConfig(nextConfig: CardConfigState, successMsg: string) {
@@ -317,7 +362,7 @@ export function AdminPanel({
         </div>
 
         <div className="flex items-center gap-2">
-          {user && (
+          {(isCredentialsUnlocked || user) && (
             <button
               type="button"
               onClick={handleSignOut}
@@ -338,8 +383,112 @@ export function AdminPanel({
         </div>
       </div>
 
-      {/* Auth Gate for Admin Panel */}
-      {isAuthLoading ? (
+      {/* Step 1: Username & Password Gate -> Step 2: Firebase Admin Auth Gate */}
+      {!isCredentialsUnlocked ? (
+        <div className="rounded-2xl bg-[#1E0020]/90 bg-gradient-to-b from-white/[0.05] to-white/[0.015] border border-[#D9AD50]/30 p-5 sm:p-6 flex flex-col gap-4">
+          <div className="flex flex-col items-center text-center gap-2">
+            <div className="w-11 h-11 rounded-xl bg-[#D9AD50]/15 border border-[#D9AD50]/35 flex items-center justify-center">
+              <Lock className="w-5 h-5 text-[#E5C478]" aria-hidden="true" />
+            </div>
+            <h2 className="text-base font-bold text-white">
+              تسجيل دخول الإدارة
+            </h2>
+            <p className="text-xs text-[#CFC9DC]/90 max-w-[36ch] leading-relaxed">
+              يرجى إدخال اسم المستخدم وكلمة المرور للوصول إلى لوحة تحكم المسؤول.
+            </p>
+          </div>
+
+          <form onSubmit={handleCredentialsSubmit} noValidate className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="admin-username-input"
+                className="text-xs font-medium text-[#D6CEDF] text-right"
+              >
+                اسم المستخدم
+              </label>
+              <div className="relative flex items-center">
+                <input
+                  id="admin-username-input"
+                  type="text"
+                  dir="ltr"
+                  value={adminUsername}
+                  onChange={(e) => {
+                    setAdminUsername(e.target.value);
+                    if (credentialError) setCredentialError(null);
+                  }}
+                  autoComplete="username"
+                  spellCheck={false}
+                  autoFocus
+                  placeholder="اسم المستخدم"
+                  className="w-full h-11 rounded-xl bg-[#160019]/85 border border-white/20 focus:border-[#DFC07C] pl-10 pr-3.5 text-left font-numeric text-sm text-white placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-[#DFC07C]/40"
+                />
+                <UserIcon
+                  className="w-4 h-4 text-[#E5C478]/80 absolute left-3 pointer-events-none"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="admin-password-input"
+                className="text-xs font-medium text-[#D6CEDF] text-right"
+              >
+                كلمة المرور
+              </label>
+              <div className="relative flex items-center">
+                <input
+                  id="admin-password-input"
+                  type={showAdminPassword ? 'text' : 'password'}
+                  dir="ltr"
+                  value={adminPassword}
+                  onChange={(e) => {
+                    setAdminPassword(e.target.value);
+                    if (credentialError) setCredentialError(null);
+                  }}
+                  autoComplete="current-password"
+                  spellCheck={false}
+                  placeholder="••••••••"
+                  className="w-full h-11 rounded-xl bg-[#160019]/85 border border-white/20 focus:border-[#DFC07C] pl-10 pr-3.5 text-left font-card-digits text-sm text-[#F0CF77] placeholder:text-[#F0CF77]/35 focus:outline-none focus:ring-1 focus:ring-[#DFC07C]/40"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowAdminPassword((prev) => !prev)}
+                  aria-label={
+                    showAdminPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'
+                  }
+                  className="absolute left-1.5 h-8 w-8 rounded-lg flex items-center justify-center text-white/80 hover:text-[#F0CF77] hover:bg-white/[0.06] cursor-pointer"
+                >
+                  {showAdminPassword ? (
+                    <EyeOff className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {credentialError && (
+              <div
+                role="alert"
+                className="rounded-xl bg-red-500/10 border border-red-400/35 px-3 py-2 flex items-center gap-2 text-xs text-red-200"
+              >
+                <ShieldAlert className="w-4 h-4 text-red-300 shrink-0" aria-hidden="true" />
+                <span>{credentialError}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isCheckingCredentials}
+              className="mt-1 w-full h-11 rounded-xl bg-gradient-to-b from-[#F5D985] via-[#E5BE5C] to-[#CE9D35] text-[#1E0020] font-bold text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-105 disabled:opacity-60 cursor-pointer"
+            >
+              <LogIn className="w-4 h-4" aria-hidden="true" />
+              <span>دخول الإدارة</span>
+            </button>
+          </form>
+        </div>
+      ) : isAuthLoading ? (
         <div className="rounded-2xl bg-[#1E0020]/85 border border-[#D9AD50]/20 p-6 text-center text-xs text-[#CFC9DC]">
           جاري التحقق من صلاحيات المسؤول...
         </div>

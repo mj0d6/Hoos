@@ -1,4 +1,4 @@
-export const INTRO_REPEAT_COUNT = 3;
+export const INTRO_REPEAT_COUNT = 1;
 
 export interface IntroPlaybackTransition {
   nextCompletedPlays: number;
