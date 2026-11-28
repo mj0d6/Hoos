@@ -122,8 +122,8 @@ export function CardShowcase() {
               <img
                 src={VIRTUAL_CARD_IMAGE_SRC}
                 alt={VIRTUAL_CARD_IMAGE_ALT}
-                width={1204}
-                height={729}
+                width={3538}
+                height={2259}
                 referrerPolicy="no-referrer"
                 loading="eager"
                 decoding="sync"

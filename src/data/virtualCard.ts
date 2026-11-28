@@ -10,7 +10,8 @@ export interface CardDetailField {
   isFullWidth?: boolean;
 }
 
-export const VIRTUAL_CARD_IMAGE_SRC = '/assets/aistudio/card-bassam.webp';
+export const VIRTUAL_CARD_IMAGE_SRC =
+  '/assets/aistudio/42399F98-4AD0-40E7-8734-CA3F5646D717_84c58eb9.png';
 
 export const VIRTUAL_CARD_IMAGE_ALT =
   'بطاقة مدى الإنماء الذهبية الافتراضية من مصرف الإنماء';
@@ -25,8 +26,8 @@ export const VIRTUAL_CARD_FIELDS: readonly CardDetailField[] = [
   {
     id: 'holderName',
     label: 'اسم حامل البطاقة',
-    displayValue: 'Bassam',
-    copyValue: 'Bassam',
+    displayValue: 'Eid',
+    copyValue: 'Eid',
     copyButtonAriaLabel: 'نسخ اسم حامل البطاقة',
     isMonospace: false,
     isFullWidth: true,

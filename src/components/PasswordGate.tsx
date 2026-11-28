@@ -151,7 +151,7 @@ export function PasswordGate({ onUnlock }: PasswordGateProps) {
                       setErrorMessage(null);
                     }
                   }}
-                  placeholder="••••••••••"
+                  placeholder="•••••"
                   autoFocus
                   autoComplete="current-password"
                   spellCheck={false}

@@ -1,6 +1,6 @@
-const EXPECTED_PASSCODE_LENGTH = 10;
-const EXPECTED_FNV_HASH = 'ad219f9f';
-const EXPECTED_DJB2_HASH = '4d9dd0f';
+const EXPECTED_PASSCODE_LENGTH = 5;
+const EXPECTED_FNV_HASH = '58834933';
+const EXPECTED_DJB2_HASH = 'ae076e3';
 
 export function verifyPasscode(rawValue: string): boolean {
   const candidate = rawValue.trim();
