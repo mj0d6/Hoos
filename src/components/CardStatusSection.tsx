@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { ChevronLeft, Eye, EyeOff } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Eye, EyeOff } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
 import {
-  formatArabicTransactionDateTime,
   formatCurrencyAmount,
   type ComputedTransaction,
 } from '../utils/ledger';
@@ -11,25 +10,7 @@ interface CardStatusSectionProps {
   totalBalance: number;
   transactionsNewestFirst: readonly ComputedTransaction[];
   onOpenPurchaseLimit: () => void;
-}
-
-function SaudiRiyalGlyph({ className = 'w-3.5 h-3.5' }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      className={className}
-      aria-hidden="true"
-    >
-      <path
-        d="M14.5 3.5V16.2L19.5 14.8M9.5 5.2V18.2L4.5 19.6M4.5 13.8L19.5 9.6M4.5 10.1L19.5 5.9"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  variant?: 'status' | 'wallet_add';
 }
 
 function CardStopIcon() {
@@ -129,26 +110,16 @@ function CardEditIcon() {
 
 export function CardStatusSection({
   totalBalance,
-  transactionsNewestFirst,
   onOpenPurchaseLimit,
+  variant = 'status',
 }: CardStatusSectionProps) {
+  const isWalletAddVariant = variant === 'wallet_add';
   const [showDetails, setShowDetails] = useState(false);
-  const [showAllTransactions, setShowAllTransactions] = useState(false);
-  const [expandedTxId, setExpandedTxId] = useState<string | null>(null);
   const [showFreezeDemoNotice, setShowFreezeDemoNotice] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
-  const visibleTransactions = showAllTransactions
-    ? transactionsNewestFirst
-    : transactionsNewestFirst.slice(0, 3);
-
   function handleToggleDetails() {
-    setShowDetails((prev) => {
-      if (prev) {
-        setExpandedTxId(null);
-      }
-      return !prev;
-    });
+    setShowDetails((prev) => !prev);
   }
 
   return (
@@ -158,234 +129,117 @@ export function CardStatusSection({
     >
       {/* 1. Apple Pay Simulation Status & Toggle */}
       <div className="flex flex-col items-center text-center gap-2">
-        <p className="text-xs sm:text-[13px] leading-relaxed text-[#CFC9DC] max-w-[44ch]">
-          تم تفعيل حالة إضافة بطاقتك المنتهية بـ{' '}
-          <span
-            dir="ltr"
-            className="inline-block font-numeric font-semibold text-white"
-          >
-            *1246
-          </span>{' '}
-          إلى محفظة{' '}
-          <span dir="ltr" className="inline-block font-medium text-white">
-            Apple Pay
-          </span>{' '}
-          <span className="text-[#E5C478]/90 font-medium">(محاكاة تجريبية)</span>.
-          لعرض تفاصيل الحساب، اضغط على كلمة إظهار التفاصيل
-        </p>
+        {!isWalletAddVariant && (
+          <p className="text-xs sm:text-[13px] leading-relaxed text-[#CFC9DC] max-w-[44ch]">
+            تم تفعيل حالة إضافة بطاقتك المنتهية بـ{' '}
+            <span
+              dir="ltr"
+              className="inline-block font-numeric font-semibold text-white"
+            >
+              *1246
+            </span>{' '}
+            إلى محفظة{' '}
+            <span dir="ltr" className="inline-block font-medium text-white">
+              Apple Pay
+            </span>{' '}
+            <span className="text-[#E5C478]/90 font-medium">(محاكاة تجريبية)</span>.
+            لعرض الرصيد الحالي، اضغط على كلمة إظهار التفاصيل
+          </p>
+        )}
 
         <button
           type="button"
           onClick={handleToggleDetails}
           aria-expanded={showDetails}
-          aria-controls="recent-transactions-curtain"
-          className={`inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-lg text-xs sm:text-[13px] font-semibold text-[#E5C478] hover:text-[#F3D999] hover:bg-[#D9AD50]/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9AD50] cursor-pointer ${
-            !showDetails && !prefersReducedMotion
-              ? 'animate-details-glimmer'
-              : ''
+          aria-controls="total-balance-amount"
+          className={`relative overflow-hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9AD50] cursor-pointer ${
+            showDetails
+              ? 'text-[#E5C478] hover:text-[#F3D999] border border-transparent hover:bg-[#D9AD50]/10'
+              : `text-[#F7E5AA] hover:text-white border border-[#D9AD50]/45 bg-gradient-to-r from-[#D9AD50]/15 via-[#F3D999]/22 to-[#D9AD50]/15 ${
+                  !prefersReducedMotion ? 'animate-details-glimmer' : ''
+                }`
           }`}
         >
-          {showDetails ? (
-            <EyeOff className="w-4 h-4 text-[#D9AD50]" aria-hidden="true" />
-          ) : (
-            <Eye className="w-4 h-4 text-[#D9AD50]" aria-hidden="true" />
+          {!showDetails && !prefersReducedMotion && (
+            <span
+              aria-hidden="true"
+              dir="ltr"
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl"
+            >
+              <span className="animate-details-sweep absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#FFF7DA]/65 to-transparent" />
+            </span>
           )}
-          <span>{showDetails ? 'إخفاء التفاصيل' : 'إظهار التفاصيل'}</span>
+
+          <span className="relative z-10 inline-flex items-center justify-center gap-1.5">
+            {showDetails ? (
+              <EyeOff className="w-4 h-4 text-[#D9AD50]" aria-hidden="true" />
+            ) : (
+              <Eye
+                className={`w-4 h-4 text-[#F3D999] ${
+                  !prefersReducedMotion ? 'animate-details-icon-twinkle' : ''
+                }`}
+                aria-hidden="true"
+              />
+            )}
+            <span className={!showDetails ? 'drop-shadow-[0_0_8px_rgba(247,229,170,0.4)]' : ''}>
+              {showDetails ? 'إخفاء التفاصيل' : 'إظهار التفاصيل'}
+            </span>
+          </span>
         </button>
       </div>
 
-      <div
-        aria-hidden="true"
-        className="h-px w-full bg-gradient-to-r from-transparent via-[#D9AD50]/25 to-transparent my-3.5"
-      />
+      {!isWalletAddVariant && (
+        <div
+          aria-hidden="true"
+          className="h-px w-full bg-gradient-to-r from-transparent via-[#D9AD50]/25 to-transparent my-3.5"
+        />
+      )}
 
-      {/* 2. Total Demo Balance (Always visible in Status Mode) */}
-      <div className="flex flex-col items-center text-center">
+      {/* 2. Total Demo Balance (Masked as ***** until إظهار التفاصيل is clicked) */}
+      <div
+        className={`flex flex-col items-center text-center ${
+          isWalletAddVariant ? 'mt-4' : ''
+        }`}
+      >
         <div className="inline-flex items-center gap-1.5 mb-1">
-          <h2 className="text-xs sm:text-[13px] font-medium text-[#CFC9DC]">
+          <h2
+            className={
+              isWalletAddVariant
+                ? 'text-sm sm:text-[15px] font-medium text-[#CFC9DC]'
+                : 'text-xs sm:text-[13px] font-medium text-[#CFC9DC]'
+            }
+          >
             الرصيد الإجمالي
           </h2>
-          <span className="rounded px-1.5 py-0.5 text-[10px] font-medium text-[#E5C478]/90 bg-[#D9AD50]/10 border border-[#D9AD50]/25">
-            تجريبي
-          </span>
+          {!isWalletAddVariant && (
+            <span className="rounded px-1.5 py-0.5 text-[10px] font-medium text-[#E5C478]/90 bg-[#D9AD50]/10 border border-[#D9AD50]/25">
+              تجريبي
+            </span>
+          )}
         </div>
 
         <div
+          id="total-balance-amount"
           dir="ltr"
           data-testid="total-balance-amount"
+          aria-live="polite"
           className="inline-flex items-baseline justify-center gap-2 font-numeric tabular-nums"
         >
           <span className="text-sm sm:text-base font-semibold text-[#D9AD50] tracking-wider">
             SAR
           </span>
           <span className="text-[1.75rem] sm:text-[2rem] font-bold text-white tracking-tight leading-tight">
-            {formatCurrencyAmount(totalBalance)}
+            {showDetails ? formatCurrencyAmount(totalBalance) : '*****'}
           </span>
         </div>
-      </div>
 
-      {/* 3. Recent Demo Transactions (Expanded by إظهار التفاصيل) */}
-      <AnimatePresence initial={false}>
-        {showDetails && (
-          <motion.div
-            id="recent-transactions-curtain"
-            key="recent-transactions-curtain"
-            initial={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : { opacity: 0, height: 0, clipPath: 'inset(0 0 100% 0)' }
-            }
-            animate={
-              prefersReducedMotion
-                ? { opacity: 1 }
-                : { opacity: 1, height: 'auto', clipPath: 'inset(0 0 0% 0)' }
-            }
-            exit={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : { opacity: 0, height: 0, clipPath: 'inset(0 0 100% 0)' }
-            }
-            transition={{
-              duration: prefersReducedMotion ? 0.01 : 0.32,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="overflow-hidden"
-          >
-            <div className="mt-4">
-              <div className="flex items-center justify-between gap-2 mb-2 px-0.5">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-xs sm:text-[13.5px] font-bold text-white">
-                    آخر العمليات
-                  </h3>
-                  <span className="rounded px-1.5 py-0.5 text-[10px] font-medium text-[#CFC9DC]/85 bg-white/[0.05] border border-white/10">
-                    عمليات تجريبية
-                  </span>
-                </div>
-
-                {transactionsNewestFirst.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAllTransactions((prev) => !prev)}
-                    className="text-xs sm:text-[13px] font-semibold text-[#E5C478] hover:text-[#F3D999] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9AD50] rounded px-1"
-                  >
-                    {showAllTransactions ? 'عرض أقل' : 'عرض الكل'}
-                  </button>
-                )}
-              </div>
-
-              {visibleTransactions.length === 0 ? (
-                <div className="rounded-xl border border-white/10 bg-[#160019]/75 px-4 py-5 text-center text-xs text-[#CFC9DC]">
-                  لا توجد عمليات تجريبية مسجلة حالياً.
-                </div>
-              ) : (
-                <div
-                  data-testid="transactions-list"
-                  className="rounded-xl border border-white/10 bg-[#160019]/75 divide-y divide-white/10 overflow-hidden"
-                >
-                  {visibleTransactions.map((tx) => {
-                    const isExpanded = expandedTxId === tx.id;
-                    const isDeposit = tx.type === 'deposit';
-
-                    return (
-                      <div key={tx.id} className="transition-colors">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedTxId((prev) =>
-                              prev === tx.id ? null : tx.id
-                            )
-                          }
-                          aria-expanded={isExpanded}
-                          className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-right hover:bg-white/[0.03] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D9AD50]"
-                        >
-                          {/* Right side: Store name + Arabic date/time & type badge */}
-                          <div className="min-w-0 flex-1">
-                            <div
-                              dir="auto"
-                              className="text-[12.5px] sm:text-[13.5px] font-bold text-white leading-snug break-words text-right"
-                            >
-                              {tx.merchant}
-                            </div>
-                            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs text-[#CFC9DC]/75">
-                              <span>
-                                {formatArabicTransactionDateTime(tx.date, tx.time)}
-                              </span>
-                              <span
-                                className={`shrink-0 rounded px-1.5 py-0.5 text-[9.5px] font-semibold border leading-none ${
-                                  isDeposit
-                                    ? 'text-emerald-300 bg-emerald-500/10 border-emerald-400/30'
-                                    : 'text-[#E5C478] bg-[#D9AD50]/10 border-[#D9AD50]/25'
-                                }`}
-                              >
-                                {isDeposit ? 'إضافة' : 'شراء'}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Left side: Amount + Running balance + Chevron */}
-                          <div className="flex items-center gap-2 shrink-0">
-                            <div
-                              dir="ltr"
-                              className="flex flex-col items-start font-numeric tabular-nums"
-                            >
-                              <div
-                                className={`inline-flex items-center gap-1 text-[13px] sm:text-sm font-bold ${
-                                  isDeposit ? 'text-emerald-300' : 'text-white'
-                                }`}
-                              >
-                                <SaudiRiyalGlyph className="w-3.5 h-3.5 text-[#D9AD50]" />
-                                <span>
-                                  {isDeposit ? '+' : ''}
-                                  {formatCurrencyAmount(tx.amount)}
-                                </span>
-                              </div>
-                              <div className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] sm:text-xs font-semibold text-[#22C55E]">
-                                <SaudiRiyalGlyph className="w-3 h-3 text-[#22C55E]" />
-                                <span>{formatCurrencyAmount(tx.balanceAfter)}</span>
-                              </div>
-                            </div>
-
-                            <ChevronLeft
-                              className={`w-4 h-4 text-[#CFC9DC]/70 transition-transform duration-150 ${
-                                isExpanded ? '-rotate-90 text-[#E5C478]' : ''
-                              }`}
-                              aria-hidden="true"
-                            />
-                          </div>
-                        </button>
-
-                        {isExpanded && (
-                          <div className="px-3.5 pb-3 pt-1 bg-[#1E0020]/70 border-t border-white/5 text-[11px] sm:text-xs text-[#CFC9DC] flex flex-col gap-1">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[#CFC9DC]/75">نوع العملية:</span>
-                              <span className="font-semibold text-white">
-                                {isDeposit
-                                  ? 'عملية إضافة تجريبية'
-                                  : 'عملية شراء تجريبية'}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[#CFC9DC]/75">
-                                الرصيد التجريبي بعد العملية:
-                              </span>
-                              <span dir="ltr" className="font-numeric font-semibold text-[#22C55E]">
-                                {formatCurrencyAmount(tx.balanceAfter)} SAR
-                              </span>
-                            </div>
-                            <p className="mt-1 text-[10.5px] text-[#E5C478]/85">
-                              ملاحظة: عملية تجريبية مدخلة يدويًا وليست معاملة مصرفية حقيقية.
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </motion.div>
+        {isWalletAddVariant && (
+          <p className="mt-1.5 text-xs sm:text-[13.5px] font-medium text-[#CFC9DC]">
+            الحساب الجاري <span className="font-numeric">1000</span>{' '}
+            <span aria-hidden="true">•••</span>
+          </p>
         )}
-      </AnimatePresence>
+      </div>
 
       {/* 4. Bottom Action Buttons */}
       <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">

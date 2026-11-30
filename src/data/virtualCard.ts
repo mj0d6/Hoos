@@ -11,7 +11,7 @@ export interface CardDetailField {
 }
 
 export const VIRTUAL_CARD_IMAGE_SRC =
-  '/assets/aistudio/42399F98-4AD0-40E7-8734-CA3F5646D717_84c58eb9.png';
+  '/assets/aistudio/66481112-E58A-4786-9468-1BBBC7748A4A_06c6827f.png';
 
 export const VIRTUAL_CARD_IMAGE_ALT =
   'بطاقة مدى الإنماء الذهبية الافتراضية من مصرف الإنماء';
@@ -26,8 +26,8 @@ export const VIRTUAL_CARD_FIELDS: readonly CardDetailField[] = [
   {
     id: 'holderName',
     label: 'اسم حامل البطاقة',
-    displayValue: 'Eid',
-    copyValue: 'Eid',
+    displayValue: 'Osama',
+    copyValue: 'Osama',
     copyButtonAriaLabel: 'نسخ اسم حامل البطاقة',
     isMonospace: false,
     isFullWidth: true,

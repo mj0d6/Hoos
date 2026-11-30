@@ -2,7 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
+  Copy,
   Edit3,
+  ExternalLink,
   Eye,
   EyeOff,
   Lock,
@@ -18,6 +20,7 @@ import {
 import { signInWithPopup, signOut, type User } from 'firebase/auth';
 import { auth, googleProvider, PRIMARY_ADMIN_EMAIL } from '../lib/firebase';
 import { verifyAdminGateCredentials } from '../utils/adminCredentials';
+import { copyTextWithFallback } from '../utils/clipboard';
 import {
   createTransactionInFirestore,
   deleteTransactionInFirestore,
@@ -110,6 +113,9 @@ export function AdminPanel({
   const [txType, setTxType] = useState<TransactionType>('purchase');
   const [isSavingTx, setIsSavingTx] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [isUnauthorizedDomainError, setIsUnauthorizedDomainError] =
+    useState(false);
+  const [copiedDomain, setCopiedDomain] = useState(false);
 
   // Admin username/password gate state (held strictly in React memory)
   const [isCredentialsUnlocked, setIsCredentialsUnlocked] = useState(false);
@@ -158,17 +164,58 @@ export function AdminPanel({
 
   async function handleGoogleSignIn() {
     setAuthError(null);
+    setIsUnauthorizedDomainError(false);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code ?? '')
+          : '';
+
+      if (code === 'auth/unauthorized-domain') {
+        const hostname =
+          typeof window !== 'undefined' ? window.location.hostname : '';
+        setIsUnauthorizedDomainError(true);
+        setAuthError(
+          `هذا النطاق (${hostname || 'النطاق الحالي'}) غير مضاف في قائمة النطاقات المصرح بها (Authorized domains) داخل إعدادات Firebase Authentication.`
+        );
+        return;
+      }
+
+      if (code === 'auth/popup-blocked') {
+        setAuthError(
+          'تم حظر نافذة تسجيل الدخول المنبثقة من المتصفح. يرجى السماح بالنوافذ المنبثقة والمحاولة مجدداً.'
+        );
+        return;
+      }
+
+      if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request'
+      ) {
+        setAuthError('تم إغلاق نافذة تسجيل الدخول قبل إتمام العملية.');
+        return;
+      }
+
       const msg =
         error instanceof Error ? error.message : 'تعذر تسجيل الدخول عبر Google.';
       setAuthError(msg);
     }
   }
 
+  async function handleCopyCurrentHostname() {
+    if (typeof window === 'undefined') return;
+    const outcome = await copyTextWithFallback(window.location.hostname);
+    if (outcome.ok) {
+      setCopiedDomain(true);
+      setTimeout(() => setCopiedDomain(false), 2000);
+    }
+  }
+
   async function handleSignOut() {
     setAuthError(null);
+    setIsUnauthorizedDomainError(false);
     setIsCredentialsUnlocked(false);
     setAdminUsername('');
     setAdminPassword('');
@@ -506,9 +553,42 @@ export function AdminPanel({
           {authError && (
             <div
               role="alert"
-              className="w-full rounded-xl bg-red-500/10 border border-red-400/35 px-3 py-2 text-xs text-red-200"
+              className="w-full rounded-xl bg-red-500/10 border border-red-400/35 px-3.5 py-3 text-xs text-red-200 flex flex-col gap-2.5 text-right"
             >
-              {authError}
+              <div className="leading-relaxed">{authError}</div>
+              {isUnauthorizedDomainError && typeof window !== 'undefined' && (
+                <div className="rounded-lg bg-[#160019]/80 border border-white/10 p-2.5 flex flex-col gap-2 text-[11px] text-[#CFC9DC]">
+                  <div>
+                    أضف هذا النطاق في{' '}
+                    <span className="text-white font-semibold">
+                      Authentication → Settings → Authorized domains
+                    </span>
+                    :
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-[#1E0020] border border-[#D9AD50]/30 px-2.5 py-1.5">
+                    <span dir="ltr" className="font-numeric text-[#E5C478] truncate">
+                      {window.location.hostname}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyCurrentHostname}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#E5C478] hover:text-white shrink-0 cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{copiedDomain ? 'تم النسخ' : 'نسخ'}</span>
+                    </button>
+                  </div>
+                  <a
+                    href={`https://console.firebase.google.com/project/${auth.app.options.projectId ?? ''}/authentication/settings`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#D9AD50]/45 bg-[#D9AD50]/10 hover:bg-[#D9AD50]/20 px-3 py-1.5 text-[11px] font-semibold text-[#E5C478]"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>فتح إعدادات النطاقات في Firebase Console</span>
+                  </a>
+                </div>
+              )}
             </div>
           )}
           <button

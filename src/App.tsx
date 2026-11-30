@@ -5,11 +5,13 @@ import { CardDetailsSection } from './components/CardDetailsSection';
 import { AppleWalletSection } from './components/AppleWalletSection';
 import { CardStatusSection } from './components/CardStatusSection';
 import { PurchaseLimitBottomSheet } from './components/PurchaseLimitBottomSheet';
+import { PromoBannerCarousel } from './components/PromoBannerCarousel';
 import { AdminPanel } from './components/AdminPanel';
 import { IntroVideoSplash } from './components/IntroVideoSplash';
 import { PasswordGate } from './components/PasswordGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { VIRTUAL_CARD_IMAGE_SRC } from './data/virtualCard';
+import { PROMO_BANNER_ITEMS } from './utils/promoCarousel';
 import {
   auth,
   testFirestoreConnection,
@@ -78,7 +80,10 @@ export default function App() {
   useEffect(() => {
     void testFirestoreConnection();
 
-    const sources = [VIRTUAL_CARD_IMAGE_SRC];
+    const sources = [
+      VIRTUAL_CARD_IMAGE_SRC,
+      ...PROMO_BANNER_ITEMS.map((item) => item.src),
+    ];
     const preloadedImages = sources.map((src) => {
       const img = new Image();
       img.decoding = 'sync';
@@ -284,13 +289,25 @@ export default function App() {
               <CardShowcase />
               <CardDetailsSection />
               {effectiveDisplayMode === 'apple_pay_status' ? (
-                <CardStatusSection
-                  totalBalance={ledger.totalBalance}
-                  transactionsNewestFirst={ledger.transactionsNewestFirst}
-                  onOpenPurchaseLimit={() => setIsPurchaseLimitOpen(true)}
-                />
+                <div className="flex flex-col gap-3">
+                  <CardStatusSection
+                    totalBalance={ledger.totalBalance}
+                    transactionsNewestFirst={ledger.transactionsNewestFirst}
+                    onOpenPurchaseLimit={() => setIsPurchaseLimitOpen(true)}
+                  />
+                  <PromoBannerCarousel />
+                </div>
               ) : (
-                <AppleWalletSection />
+                <div className="flex flex-col gap-3">
+                  <AppleWalletSection />
+                  <CardStatusSection
+                    variant="wallet_add"
+                    totalBalance={ledger.totalBalance}
+                    transactionsNewestFirst={ledger.transactionsNewestFirst}
+                    onOpenPurchaseLimit={() => setIsPurchaseLimitOpen(true)}
+                  />
+                  <PromoBannerCarousel />
+                </div>
               )}
             </>
           ) : (
@@ -298,17 +315,15 @@ export default function App() {
           )}
         </main>
 
-        {isUnlocked &&
-          !isAdminRoute &&
-          effectiveDisplayMode === 'apple_pay_status' && (
-            <PurchaseLimitBottomSheet
-              isOpen={isPurchaseLimitOpen}
-              purchaseLimits={effectivePurchaseLimits}
-              activeLimitId={effectiveActiveLimitId}
-              onSelectLimit={handleSelectLimitInSheet}
-              onClose={() => setIsPurchaseLimitOpen(false)}
-            />
-          )}
+        {isUnlocked && !isAdminRoute && (
+          <PurchaseLimitBottomSheet
+            isOpen={isPurchaseLimitOpen}
+            purchaseLimits={effectivePurchaseLimits}
+            activeLimitId={effectiveActiveLimitId}
+            onSelectLimit={handleSelectLimitInSheet}
+            onClose={() => setIsPurchaseLimitOpen(false)}
+          />
+        )}
       </div>
     </ErrorBoundary>
   );

@@ -12,14 +12,17 @@ test('virtual card static fields match exact required values', () => {
     VIRTUAL_CARD_FIELDS.map((field) => [field.id, field])
   );
 
-  assert.equal(byId.holderName.displayValue, 'Eid');
+  assert.equal(byId.holderName.displayValue, 'Osama');
   assert.equal(byId.cardNumber.displayValue, '4286 7120 2708 1246');
   assert.equal(byId.expiryDate.displayValue, '10/32');
   assert.equal(byId.cvv.displayValue, '466');
 });
 
 test('getCopyValueById returns clean copyable values for each field', () => {
-  assert.equal(getCopyValueById(VIRTUAL_CARD_FIELDS, 'holderName'), 'Eid');
+  assert.equal(
+    getCopyValueById(VIRTUAL_CARD_FIELDS, 'holderName'),
+    'Osama'
+  );
   assert.equal(
     getCopyValueById(VIRTUAL_CARD_FIELDS, 'cardNumber'),
     '4286712027081246'
